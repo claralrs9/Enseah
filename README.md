@@ -1,1 +1,112 @@
-# Enseah
+# EnseaSH: a micro shell in C
+
+ENSEA, 2nd year, Computer Science major, System Programming
+Synthesis lab "Ensea in the Shell" (2 sessions of 4 h)
+Authors: Romain MÉTRO and Clara LEIRAS
+
+## Goal
+
+Build a micro shell called `enseash` that runs commands and displays information about their
+execution: exit code or signal, and execution time.
+
+Rules followed (from the lab subject): code in English, no magic numbers, no `printf` (only
+`write`, which does not mix well with buffered output), no `system`, string functions from
+`string.h` limited to the `strn...` family, one file per question.
+
+## Repository layout
+
+Each of us writes their own version of the shell, in separate files, so that we never edit
+the same file at the same time.
+
+| Path | Content |
+| --- | --- |
+| `romain/enseash_qN.c` | Romain's version, one file per question (N = 1, 2, 3...) |
+| `enseah*.c` | Clara's version |
+| `README.md` | This report |
+
+## Build and run
+
+```bash
+gcc -Wall -Wextra -g romain/enseash_q3.c -o romain/enseash_q3
+./romain/enseash_q3
+```
+
+All files compile without any warning with `-Wall -Wextra`.
+
+## Progress
+
+| Question | Feature | Status |
+| --- | --- | --- |
+| 1 | Welcome message and prompt | Done, tested |
+| 2 | REPL: read, execute a simple command, prompt again | Done, tested |
+| 3 | Exit with `exit` or Ctrl+D | Done |
+| 4 | Exit code or signal of the last command in the prompt | To do |
+| 5 | Execution time with `clock_gettime` | To do |
+| 6 | Commands with arguments | To do |
+| 7 | Redirections `<` and `>` | To do |
+| 8 | Pipe `\|` | To do |
+| 9 | Background execution with `&` | To do |
+
+## Question 1: welcome message and prompt
+
+```
+$ ./enseash
+Bienvenue dans le Shell ENSEA.
+Pour quitter, tapez 'exit'.
+enseash %
+```
+
+- Every message is a `#define` constant, displayed by a small helper, `write_string`, which
+  calls `write(STDOUT_FILENO, msg, strnlen(msg, MAX_MSG_SIZE))`.
+- `STDOUT_FILENO` (= 1) is the file descriptor of the standard output.
+- The prompt has no trailing `\n`, so that the user types the command on the same line.
+  Unlike `printf`, `write` displays it immediately, without waiting for a newline.
+
+## Question 2: REPL (read, execute, print)
+
+```
+enseash % date
+jeudi 10 décembre 2026, 10:47:58 (UTC+0100)
+enseash % pwd
+/home/ensea/Enseah
+enseash %
+```
+
+- `read_command` reads one line from the standard input (`STDIN_FILENO`) into a buffer
+  provided by `main`. `read` does not add a final `'\0'`, so the trailing `'\n'` is replaced by
+  `'\0'` to get a valid C string. One byte is always kept free for this `'\0'`.
+- `execute_command` creates a child with `fork()`:
+  - in the child (`fork` returns 0), `execlp(cmd, cmd, NULL)` replaces the program by the
+    command, searched in the `PATH`;
+  - if `execlp` returns, the command does not exist: the child prints `Command not found`
+    and calls `exit(EXIT_FAILURE)`. Without this `exit`, the child would go back to the loop
+    and two shells would read the keyboard;
+  - the father waits for this child with `waitpid(pid, &status, 0)`, then prints the prompt
+    again.
+- An empty line prints the prompt again without creating any process.
+
+## Question 3: exit with `exit` or Ctrl+D
+
+```
+enseash % exit
+Bye bye...
+$
+```
+
+- `exit` is not a program in `/bin`: it is a built-in command, because only the shell itself
+  can decide to stop. A child running "exit" would only stop itself. It is therefore checked
+  in the shell, before any `fork`.
+- `is_exit_command` uses `strncmp(cmd, "exit", sizeof("exit"))`. `sizeof` counts the final
+  `'\0'` (5 bytes), so `exitoto` is not taken for `exit`.
+- Ctrl+D is detected when `read` returns 0 (end of file). A newline is written first, because
+  the cursor is still after the prompt.
+- Both cases leave the loop with `break`, and `Bye bye...` is written once, after the loop.
+
+## Difficulties met
+
+- Working from a virtual machine: the VM had no network access (its adapter was attached to a
+  VirtualBox NAT network whose service was not running). Switching the adapter to plain NAT and
+  setting the gateway (`10.0.2.2`) and DNS (`10.0.2.3`) fixed it.
+- Pushing at the same time from two computers: `git push` is rejected when the other person
+  pushed first, solved with `git pull --rebase` before each push. Working in separate files
+  avoids merge conflicts.

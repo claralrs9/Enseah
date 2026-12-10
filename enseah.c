@@ -1,5 +1,4 @@
-
-
+#include <unistd.h>
 
 int main(void) 
 {
@@ -9,5 +8,10 @@ int main(void)
 
     char prompt[] = 
     "enseash % " ;
+
+    write(STDOUT_FILENO, welcome_message; sizeof welcome_message-1);
+    write(STDOUT_FILENO, prompt; sizeof prompt-1);
+    return 0
+
 }
 

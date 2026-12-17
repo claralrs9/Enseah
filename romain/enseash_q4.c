@@ -88,20 +88,20 @@ int main(void)
 {
     char cmd[CMD_SIZE];
     int status = 0;
-    int has_status = 0;                   /* no command has run yet */
+    int has_status = 0;
 
     write_string(WELCOME_MSG);
-    while (1) {                           /* REPL: read, execute, print */
+    while (1) {
         write_prompt(has_status, status);
         ssize_t n = read_command(cmd, CMD_SIZE);
-        if (n <= 0) {                     /* Ctrl+D (or read error) */
-            write_string(NEWLINE);        /* cursor is still after the prompt */
+        if (n <= 0) {
+            write_string(NEWLINE);
             break;
         }
-        if (is_exit_command(cmd)) {       /* builtin: handled by the shell itself */
+        if (is_exit_command(cmd)) {
             break;
         }
-        if (cmd[0] == '\0') {             /* empty line: keep the last status */
+        if (cmd[0] == '\0') {
             continue;
         }
         has_status = execute_command(cmd, &status);

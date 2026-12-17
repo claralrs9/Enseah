@@ -27,8 +27,8 @@ the same file at the same time.
 ## Build and run
 
 ```bash
-gcc -Wall -Wextra -g romain/enseash_q5.c -o romain/enseash_q5
-./romain/enseash_q5
+gcc -Wall -Wextra -g romain/enseash_q6.c -o romain/enseash_q6
+./romain/enseash_q6
 ```
 
 All files compile without any warning with `-Wall -Wextra`.
@@ -42,7 +42,7 @@ All files compile without any warning with `-Wall -Wextra`.
 | 3 | Exit with `exit` or Ctrl+D | Done |
 | 4 | Exit code or signal of the last command in the prompt | Done, tested |
 | 5 | Execution time with `clock_gettime` | Done, tested |
-| 6 | Commands with arguments | To do |
+| 6 | Commands with arguments | Done, tested |
 | 7 | Redirections `<` and `>` | To do |
 | 8 | Pipe `\|` | To do |
 | 9 | Background execution with `&` | To do |
@@ -133,6 +133,22 @@ duration of the last command in milliseconds.
   can be changed during the measure.
 - `get_elapsed_ms` combines the seconds and the nanoseconds: `tv_nsec` restarts from 0 every
   second, so using it alone could give a negative duration.
+
+## Question 6: commands with arguments
+
+`parse_command` splits the line into words, and `execvp` runs the result. For `ls -l /tmp`:
+
+```
+argv[0] = "ls"   argv[1] = "-l"   argv[2] = "/tmp"   argv[3] = NULL
+```
+
+- `strtok` replaces each separator (space or tab) by `'\0'` directly in the line. The words are
+  not copied: `argv` only stores the address of each of them.
+- `execvp` replaces `execlp`, because the number of arguments is no longer known in advance. It
+  takes an array, which must end with `NULL`.
+- The line is now split before testing `exit`, so a line made of spaces is treated as an empty
+  line, and `exit` followed by a space is accepted.
+- Limit: quotes are not interpreted.
 
 ## Difficulties met
 

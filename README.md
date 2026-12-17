@@ -15,13 +15,13 @@ Rules followed (from the lab subject): code in English, no magic numbers, no `pr
 
 ## Repository layout
 
-Each of us writes their own version of the shell, in separate files, so that we never edit
+Each of us writes their own version of the shell, in a separate folder, so that we never edit
 the same file at the same time.
 
 | Path | Content |
 | --- | --- |
 | `romain/enseash_qN.c` | Romain's version, one file per question (N = 1, 2, 3...) |
-| `enseah*.c` | Clara's version |
+| `clara/enseah*.c` | Clara's version |
 | `README.md` | This report |
 
 ## Build and run
@@ -190,4 +190,5 @@ We used Claude, an AI assistant by Anthropic, during this lab:
 - to get guidelines and ideas on how to develop and structure the code;
 - to explain in detail the points we had not fully understood (file descriptors, output
   parameters, decoding of the status, splitting of the command line...), in order to deepen
-  our understanding and learn from the lab.
+  our understanding and learn from the lab;
+- to help with the layout of this README.

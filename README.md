@@ -27,8 +27,8 @@ the same file at the same time.
 ## Build and run
 
 ```bash
-gcc -Wall -Wextra -g romain/enseash_q4.c -o romain/enseash_q4
-./romain/enseash_q4
+gcc -Wall -Wextra -g romain/enseash_q5.c -o romain/enseash_q5
+./romain/enseash_q5
 ```
 
 All files compile without any warning with `-Wall -Wextra`.
@@ -41,7 +41,7 @@ All files compile without any warning with `-Wall -Wextra`.
 | 2 | REPL: read, execute a simple command, prompt again | Done, tested |
 | 3 | Exit with `exit` or Ctrl+D | Done |
 | 4 | Exit code or signal of the last command in the prompt | Done, tested |
-| 5 | Execution time with `clock_gettime` | To do |
+| 5 | Execution time with `clock_gettime` | Done, tested |
 | 6 | Commands with arguments | To do |
 | 7 | Redirections `<` and `>` | To do |
 | 8 | Pipe `\|` | To do |
@@ -121,6 +121,18 @@ enseash [sign:15] %
 - `write` can only display bytes, so `snprintf` first builds the prompt in a buffer, with the
   number converted to text. It displays nothing itself.
 - An unknown command gives `[exit:1]`, the `EXIT_FAILURE` returned by the child.
+
+## Question 5: execution time
+
+The prompt becomes `enseash [exit:0|Nms] %` (or `enseash [sign:15|Nms] %`), where N is the
+duration of the last command in milliseconds.
+
+- `clock_gettime(CLOCK_MONOTONIC, ...)` is called just before `fork` and just after `waitpid`.
+  The measure therefore includes the creation of the child.
+- `CLOCK_MONOTONIC` never goes back, whereas `CLOCK_REALTIME` follows the system date, which
+  can be changed during the measure.
+- `get_elapsed_ms` combines the seconds and the nanoseconds: `tv_nsec` restarts from 0 every
+  second, so using it alone could give a negative duration.
 
 ## Difficulties met
 

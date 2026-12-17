@@ -27,8 +27,8 @@ the same file at the same time.
 ## Build and run
 
 ```bash
-gcc -Wall -Wextra -g romain/enseash_q3.c -o romain/enseash_q3
-./romain/enseash_q3
+gcc -Wall -Wextra -g romain/enseash_q4.c -o romain/enseash_q4
+./romain/enseash_q4
 ```
 
 All files compile without any warning with `-Wall -Wextra`.
@@ -40,7 +40,7 @@ All files compile without any warning with `-Wall -Wextra`.
 | 1 | Welcome message and prompt | Done, tested |
 | 2 | REPL: read, execute a simple command, prompt again | Done, tested |
 | 3 | Exit with `exit` or Ctrl+D | Done |
-| 4 | Exit code or signal of the last command in the prompt | To do |
+| 4 | Exit code or signal of the last command in the prompt | Done, tested |
 | 5 | Execution time with `clock_gettime` | To do |
 | 6 | Commands with arguments | To do |
 | 7 | Redirections `<` and `>` | To do |
@@ -101,6 +101,26 @@ $
 - Ctrl+D is detected when `read` returns 0 (end of file). A newline is written first, because
   the cursor is still after the prompt.
 - Both cases leave the loop with `break`, and `Bye bye...` is written once, after the loop.
+
+## Question 4: exit code or signal in the prompt
+
+```
+enseash % false
+enseash [exit:1] % cat
+enseash [sign:15] %
+```
+
+(`cat` was killed from another terminal with `pkill -x cat`.)
+
+- `waitpid` stores in one `int` both how the child ended and the associated number. This value
+  is decoded with macros: `WIFEXITED` / `WEXITSTATUS` for a normal end, `WIFSIGNALED` /
+  `WTERMSIG` for a child killed by a signal.
+- `execute_command` receives the address of `status`, so that `main` keeps the value until the
+  next prompt.
+- `has_status` tells whether a command has already run: the first prompt shows no code.
+- `write` can only display bytes, so `snprintf` first builds the prompt in a buffer, with the
+  number converted to text. It displays nothing itself.
+- An unknown command gives `[exit:1]`, the `EXIT_FAILURE` returned by the child.
 
 ## Difficulties met
 

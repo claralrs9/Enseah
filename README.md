@@ -27,8 +27,8 @@ the same file at the same time.
 ## Build and run
 
 ```bash
-gcc -Wall -Wextra -g romain/enseash_q6.c -o romain/enseash_q6
-./romain/enseash_q6
+gcc -Wall -Wextra -g romain/enseash_q7.c -o romain/enseash_q7
+./romain/enseash_q7
 ```
 
 All files compile without any warning with `-Wall -Wextra`.
@@ -43,7 +43,7 @@ All files compile without any warning with `-Wall -Wextra`.
 | 4 | Exit code or signal of the last command in the prompt | Done, tested |
 | 5 | Execution time with `clock_gettime` | Done, tested |
 | 6 | Commands with arguments | Done, tested |
-| 7 | Redirections `<` and `>` | To do |
+| 7 | Redirections `<` and `>` | Done |
 | 8 | Pipe `\|` | To do |
 | 9 | Background execution with `&` | To do |
 
@@ -150,6 +150,29 @@ argv[0] = "ls"   argv[1] = "-l"   argv[2] = "/tmp"   argv[3] = NULL
   line, and `exit` followed by a space is accepted.
 - Limit: quotes are not interpreted.
 
+## Question 7: redirections with `<` and `>`
+
+```
+enseash % ls > filelist.txt
+enseash [exit:0|1ms] % wc -l < filelist.txt
+44
+enseash [exit:0|4ms] %
+```
+
+(Example from the lab subject.)
+
+- `redirect_to_file` opens the file, then `dup2(fd, target_fd)` makes the standard input (0) or
+  output (1) refer to it. The original descriptor is then useless and is closed.
+- `>` opens the file with `O_WRONLY | O_CREAT | O_TRUNC`: it is created if needed and emptied if
+  it already exists. `<` uses `O_RDONLY`.
+- `apply_redirections` removes the symbols and the file names from `argv`, so that the command
+  only receives its real arguments.
+- All this is done in the child, between `fork` and `execvp`: the father keeps its own input and
+  output, and the descriptors are kept when the child becomes the command.
+- Error messages are written on `STDERR_FILENO`, otherwise `unknown > file` would hide
+  `Command not found` in the file.
+- Limit: spaces are required around `<` and `>`.
+
 ## Difficulties met
 
 - Working from a virtual machine: the VM had no network access (its adapter was attached to a
@@ -158,3 +181,13 @@ argv[0] = "ls"   argv[1] = "-l"   argv[2] = "/tmp"   argv[3] = NULL
 - Pushing at the same time from two computers: `git push` is rejected when the other person
   pushed first, solved with `git pull --rebase` before each push. Working in separate files
   avoids merge conflicts.
+
+## Use of AI
+
+We used Claude, an AI assistant by Anthropic, during this lab:
+
+- to prepare the sessions (review of the course notions, guide for each question);
+- to get guidelines and ideas on how to develop and structure the code;
+- to explain in detail the points we had not fully understood (file descriptors, output
+  parameters, decoding of the status, splitting of the command line...), in order to deepen
+  our understanding and learn from the lab.
